@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Section5 from "../components/section5";
 import LogoAnimation from "@/components/LogoAnimation";
-import { getProjects } from "../lib/getProjects";
 
 // Dynamic imports for heavy sections
 const Section3 = dynamic(() => import("../components/section3"), {
@@ -95,17 +94,6 @@ export default function Home() {
         wrapper.removeEventListener("mouseleave", onMouseLeave);
       };
     });
-  }, []);
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        await getProjects();
-      } catch (error) {
-        // Optionally: handle error
-      }
-    }
-    fetchData();
   }, []);
 
   useEffect(() => {

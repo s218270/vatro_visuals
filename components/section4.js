@@ -16,6 +16,7 @@ export default function Section4({ scrollToSection }) {
   const [visibleCount, setVisibleCount] = useState(3);
 
   const carouselRef = useRef(null);
+  const hasRequestedProjects = useRef(false);
   const swipeStartRef = useRef(null);
   const suppressCardClickRef = useRef(false);
   const [slideDirection, setSlideDirection] = useState(null); // 'next' | 'prev' | null
@@ -32,8 +33,9 @@ export default function Section4({ scrollToSection }) {
 
   // Intersection observer for carousel cards
   const [carouselInViewRef, carouselInView] = useInView({
-    triggerOnce: false,
-    threshold: 0.2,
+    rootMargin: "400px 0px",
+    triggerOnce: true,
+    threshold: 0,
   });
 
   // --- NOWA LOGIKA: wszystkie elementy renderowane, pozycjonowane absolutnie, widoczne max 3 ---
@@ -113,16 +115,21 @@ export default function Section4({ scrollToSection }) {
     // eslint-disable-next-line
   }, [isTransitioning, slideDirection, projects.length]);
 
-  // Fetch projects from Firestore
+  // Fetch projects when the carousel approaches the viewport
   useEffect(() => {
+    if (!carouselInView || hasRequestedProjects.current) return;
+    hasRequestedProjects.current = true;
+
     async function fetchData() {
-      // limit carousel dataset to keep homepage light
-      const data = await getProjects({ limit: 12 });
-      const sorted = sortProjectsByPriority(data);
-      setProjects(sorted);
+      try {
+        const data = await getProjects({ limit: 12 });
+        setProjects(sortProjectsByPriority(data));
+      } catch (error) {
+        console.error("Failed to load carousel projects:", error);
+      }
     }
     fetchData();
-  }, []);
+  }, [carouselInView]);
 
   // Sort helper: projects with numeric `priority` first (ascending), then others
   function sortProjectsByPriority(list) {
@@ -146,11 +153,8 @@ export default function Section4({ scrollToSection }) {
       if (ref.startsWith("http")) return ref;
       const firstSlash = ref.indexOf("/");
       if (firstSlash === -1) return "";
-      let bucket = ref.slice(0, firstSlash);
+      const bucket = ref.slice(0, firstSlash);
       const path = ref.slice(firstSlash + 1);
-      if (bucket.endsWith(".firebasestorage.app")) {
-        bucket = bucket.replace(".firebasestorage.app", ".appspot.com");
-      }
       if (bucket && path) {
         let url = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(
           path,

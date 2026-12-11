@@ -20,6 +20,8 @@ function useInView(ref, offset = 200) {
 }
 
 export default function Section5() {
+  const sectionRef = useRef(null);
+  const [loadBackground, setLoadBackground] = useState(false);
   const [whiteActive, setWhiteActive] = useState(false);
   const [purpleActive, setPurpleActive] = useState(false);
   const [hideWhite, setHideWhite] = useState(false);
@@ -36,6 +38,26 @@ export default function Section5() {
   // Instagram block ref + in-view state
   const igRef = useRef(null);
   const inViewIg = useInView(igRef, 120);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !("IntersectionObserver" in window)) {
+      setLoadBackground(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setLoadBackground(true);
+        observer.disconnect();
+      },
+      { rootMargin: "400px 0px" },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   // IG animation states and timers
   const [igWhiteActive, setIgWhiteActive] = useState(false);
@@ -151,9 +173,10 @@ export default function Section5() {
   return (
     <section
       id="section5"
+      ref={sectionRef}
       className="min-h-screen w-full bg-[#080808] flex flex-col items-center justify-center relative px-2 sm:px-6 md:px-12 lg:px-24 xl:px-32 z-10 py-[120px]"
       style={{
-        backgroundImage: "url('/Cave.png')",
+        backgroundImage: loadBackground ? "url('/Cave.png')" : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

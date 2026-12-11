@@ -97,6 +97,7 @@ const ImageCard = ({ inView, imageRef }) => {
         alt="Profile"
         width={isSingleColumn ? 1920 : 1080}
         height={isSingleColumn ? 1080 : 1920}
+        sizes="(max-width: 1023px) 60vw, (max-width: 1599px) 40vw, 640px"
         className="object-cover"
         style={{
           objectFit: "cover",
