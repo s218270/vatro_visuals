@@ -28,10 +28,12 @@ export default function ProjectsPage() {
     if (typeof img === "string") return img;
     if (img.referencePath) {
       if (img.referencePath.startsWith("http")) return img.referencePath;
-      const fileName = img.referencePath.split("/").pop();
-      const bucketHost = "vatrovisuals-5eb95.appspot.com";
+      const firstSlash = img.referencePath.indexOf("/");
+      if (firstSlash === -1) return null;
+      const bucketHost = img.referencePath.slice(0, firstSlash);
+      const path = img.referencePath.slice(firstSlash + 1);
       return `https://firebasestorage.googleapis.com/v0/b/${bucketHost}/o/${encodeURIComponent(
-        fileName,
+        path,
       )}?alt=media${img.token ? `&token=${img.token}` : ""}`;
     }
     return null;

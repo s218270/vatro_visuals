@@ -343,11 +343,8 @@ export default function ProjectPage({ params }) {
       if (ref.startsWith("http")) return ref;
       const firstSlash = ref.indexOf("/");
       if (firstSlash === -1) return "";
-      let bucket = ref.slice(0, firstSlash);
+      const bucket = ref.slice(0, firstSlash);
       const path = ref.slice(firstSlash + 1);
-      if (bucket.endsWith(".firebasestorage.app")) {
-        bucket = bucket.replace(".firebasestorage.app", ".appspot.com");
-      }
       if (bucket && path) {
         let url = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(
           path,
@@ -682,11 +679,13 @@ export default function ProjectPage({ params }) {
                 if (p.referencePath) {
                   if (p.referencePath.startsWith("http"))
                     return p.referencePath;
-                  const fileName = p.referencePath.split("/").pop();
-                  const bucketHost = "vatrovisuals-5eb95.appspot.com";
+                  const firstSlash = p.referencePath.indexOf("/");
+                  if (firstSlash === -1) return null;
+                  const bucketHost = p.referencePath.slice(0, firstSlash);
+                  const path = p.referencePath.slice(firstSlash + 1);
                   return `https://firebasestorage.googleapis.com/v0/b/${bucketHost}/o/${encodeURIComponent(
-                    fileName,
-                  )}?alt=media`;
+                    path,
+                  )}?alt=media${p.token ? `&token=${p.token}` : ""}`;
                 }
                 return null;
               };

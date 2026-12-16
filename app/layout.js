@@ -73,6 +73,22 @@ export default function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased text-font`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: "Piotr Doniek",
+              alternateName: "VatroVisuals",
+              url: "https://vatro-visuals.vercel.app/",
+              jobTitle: "Motion Designer i Grafik",
+              description:
+                "Motion design, animacje 3D, identyfikacja wizualna i grafika.",
+              sameAs: ["https://www.instagram.com/vatro_visuals/"],
+            }),
+          }}
+        />
         <Navbar />
         {children}
       </body>
