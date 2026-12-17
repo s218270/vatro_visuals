@@ -5,13 +5,10 @@ import dynamic from "next/dynamic";
 import Section5 from "../components/section5";
 import LogoAnimation from "@/components/LogoAnimation";
 
-// Dynamic imports for heavy sections
-const Section3 = dynamic(() => import("../components/section3"), {
-  ssr: false,
-});
-const Section4 = dynamic(() => import("../components/section4"), {
-  ssr: false,
-});
+// Keep these sections in separate chunks while including their content in the
+// initial HTML for search crawlers and users before client hydration.
+const Section3 = dynamic(() => import("../components/section3"));
+const Section4 = dynamic(() => import("../components/section4"));
 
 export default function Home() {
   const [speed, setSpeed] = useState(20);
